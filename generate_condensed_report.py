@@ -135,7 +135,7 @@ def create_condensed_report():
     remove_table_borders(stu_table)
     students = [
         ("Devanshu Singh", "(Roll No: 230103012)"),
-        ("Mahima Patel", "(Roll No: 230103025)")
+        ("Mahima Patel", "(Roll No: 230103020)")
     ]
     for idx, (s_name, s_roll) in enumerate(students):
         c0 = stu_table.cell(idx, 0)
@@ -249,7 +249,7 @@ def create_condensed_report():
     p.add_run("_____________________\nDevanshu Singh\nRoll No.: 230103012\nB.Tech (MAE)").font.size = Pt(10.5)
     
     p = sig_table.cell(0, 1).paragraphs[0]
-    p.add_run("_____________________\nMahima Patel\nRoll No.: 230103025\nB.Tech (MAE)").font.size = Pt(10.5)
+    p.add_run("_____________________\nMahima Patel\nRoll No.: 230103020\nB.Tech (MAE)").font.size = Pt(10.5)
 
     doc.add_page_break()
 
@@ -262,7 +262,7 @@ def create_condensed_report():
     add_p(
         "This is to certify that the Minor Project Report entitled \"Design of a Smart Cow Collar for Health and "
         "Position Monitoring System using AI&ML\" being submitted by Devanshu Singh (Roll No. 230103012) and "
-        "Mahima Patel (Roll No. 230103025) in partial fulfillment of the requirements for the award of the degree of "
+        "Mahima Patel (Roll No. 230103020) in partial fulfillment of the requirements for the award of the degree of "
         "Bachelor of Technology in Mechatronics and Automation Engineering at the Indian Institute of Information Technology, "
         "Bhagalpur, is a bonafide record of project work carried out by them under my supervision and guidance.",
         align=WD_ALIGN_PARAGRAPH.JUSTIFY, space_before=4, space_after=6

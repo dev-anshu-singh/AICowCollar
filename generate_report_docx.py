@@ -146,7 +146,7 @@ def create_report():
     remove_table_borders(stu_table)
     students = [
         ("Devanshu Singh", "(Roll No: 230103012)"),
-        ("Mahima Patel", "(Roll No: 230103025)")
+        ("Mahima Patel", "(Roll No: 230103020)")
     ]
     for idx, (s_name, s_roll) in enumerate(students):
         c0 = stu_table.cell(idx, 0)
@@ -263,7 +263,7 @@ def create_report():
     r.font.color.rgb = RGBColor(0, 0, 0)
     
     p = sig_table.cell(0, 1).paragraphs[0]
-    r = p.add_run("_____________________\nMahima Patel\nRoll No.: 230103025\nB.Tech (MAE)")
+    r = p.add_run("_____________________\nMahima Patel\nRoll No.: 230103020\nB.Tech (MAE)")
     r.font.size = Pt(11)
     r.font.color.rgb = RGBColor(0, 0, 0)
 
@@ -279,7 +279,7 @@ def create_report():
     add_p(
         "This is to certify that the Minor Project Report entitled \"Design of a Smart Cow Collar for Health and "
         "Position Monitoring System using AI&ML\" being submitted by Devanshu Singh (Roll No. 230103012) and "
-        "Mahima Patel (Roll No. 230103025) in partial fulfillment of the requirements for the award of the degree of "
+        "Mahima Patel (Roll No. 230103020) in partial fulfillment of the requirements for the award of the degree of "
         "Bachelor of Technology in Mechatronics and Automation Engineering at the Indian Institute of Information Technology, "
         "Bhagalpur, is a bonafide record of project work carried out by them under my supervision and guidance.",
         align=WD_ALIGN_PARAGRAPH.JUSTIFY, space_before=4, space_after=8
@@ -1130,11 +1130,13 @@ def create_report():
         r.font.size = Pt(10)
         r.font.color.rgb = RGBColor(0, 0, 0)
 
-    # Save to both target locations
-    doc.save("Minor_Project_Report_Final.docx")
-    doc.save("Minor Project Report.docx")
-    doc.save("Minor_Project_Report_Final_Updated.docx")
-    print("Successfully generated all reports with official title, strictly black typography, and proposed hardware specifications.")
+    # Save to all target locations safely
+    for fname in ["Minor_Project_Report_Final.docx", "Minor Project Report.docx", "Minor_Project_Report_Final_Updated.docx"]:
+        try:
+            doc.save(fname)
+            print(f"Successfully saved {fname}")
+        except PermissionError:
+            print(f"LOCKED: {fname} is currently open in another application (e.g., Word) and could not be overwritten.")
 
 if __name__ == "__main__":
     create_report()
