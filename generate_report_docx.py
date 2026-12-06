@@ -20,57 +20,43 @@ def set_cell_background(cell, hex_color):
     shading_elm = parse_xml(f'<w:shd {nsdecls("w")} w:fill="{hex_color}"/>')
     cell._tc.get_or_add_tcPr().append(shading_elm)
 
-def add_page_border(section):
-    """Adds classic black double-line page border typical of academic reports."""
-    sectPr = section._sectPr
-    pgBorders = OxmlElement('w:pgBorders')
-    pgBorders.set(qn('w:offsetFrom'), 'page')
-    for side in ['top', 'left', 'bottom', 'right']:
-        border = OxmlElement(f'w:{side}')
-        border.set(qn('w:val'), 'double')
-        border.set(qn('w:sz'), '12')
-        border.set(qn('w:space'), '24')
-        border.set(qn('w:color'), '000000')  # Strictly Black
-        pgBorders.append(border)
-    sectPr.append(pgBorders)
+def add_bottom_border(paragraph):
+    """Adds a clean thin black horizontal rule beneath a header paragraph."""
+    pPr = paragraph._p.get_or_add_pPr()
+    pBdr = OxmlElement('w:pBdr')
+    bottom = OxmlElement('w:bottom')
+    bottom.set(qn('w:val'), 'single')
+    bottom.set(qn('w:sz'), '6')
+    bottom.set(qn('w:space'), '4')
+    bottom.set(qn('w:color'), '000000')
+    pBdr.append(bottom)
+    pPr.append(pBdr)
+
+def remove_table_borders(table):
+    tblPr = table._tbl.tblPr
+    borders = parse_xml(
+        f'<w:tblBorders {nsdecls("w")}>'
+        '<w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/>'
+        '<w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/>'
+        '<w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/>'
+        '<w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/>'
+        '<w:insideH w:val="none" w:sz="0" w:space="0" w:color="auto"/>'
+        '<w:insideV w:val="none" w:sz="0" w:space="0" w:color="auto"/>'
+        '</w:tblBorders>'
+    )
+    tblPr.append(borders)
 
 def create_report():
     doc = docx.Document()
     
-    # Page Setup: A4 with 1.0 inch margins
-    section = doc.sections[0]
-    section.page_width = Inches(8.27)
-    section.page_height = Inches(11.69)
-    section.top_margin = Inches(1.0)
-    section.bottom_margin = Inches(1.0)
-    section.left_margin = Inches(1.0)
-    section.right_margin = Inches(1.0)
-
-    # Add black double-line page border
-    add_page_border(section)
-
-    # Header and Footer Setup (different on first page)
-    section.different_first_page_header_footer = True
-    
-    # Running Header for Body Pages (Strictly Black)
-    header = section.header
-    p_h = header.paragraphs[0]
-    p_h.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    r_h = p_h.add_run("Design of a Smart Cow Collar for Health & Position Monitoring | Minor Project Report")
-    r_h.font.name = "Times New Roman"
-    r_h.font.size = Pt(8.5)
-    r_h.italic = True
-    r_h.font.color.rgb = RGBColor(0, 0, 0)
-
-    # Running Footer for Body Pages (Strictly Black)
-    footer = section.footer
-    p_f = footer.paragraphs[0]
-    p_f.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r_f = p_f.add_run("Department of Mechatronics and Automation Engineering, IIIT Bhagalpur")
-    r_f.font.name = "Times New Roman"
-    r_f.font.size = Pt(9)
-    r_f.italic = True
-    r_f.font.color.rgb = RGBColor(0, 0, 0)
+    # Section 0: Cover Page (A4, clean margins, no header/footer)
+    cover_section = doc.sections[0]
+    cover_section.page_width = Inches(8.27)
+    cover_section.page_height = Inches(11.69)
+    cover_section.top_margin = Inches(0.85)
+    cover_section.bottom_margin = Inches(0.75)
+    cover_section.left_margin = Inches(1.0)
+    cover_section.right_margin = Inches(1.0)
 
     # Base Styles (Strictly Black)
     normal_style = doc.styles['Normal']
@@ -136,80 +122,114 @@ def create_report():
     # =========================================================================
     # 1. TITLE / COVER PAGE
     # =========================================================================
-    add_p("A", align=WD_ALIGN_PARAGRAPH.CENTER, bold=True, size_pt=13, space_before=4, space_after=2)
-    add_p("Minor Project Report", align=WD_ALIGN_PARAGRAPH.CENTER, bold=True, size_pt=17, space_before=2, space_after=4)
-    add_p("On", align=WD_ALIGN_PARAGRAPH.CENTER, italic=True, size_pt=12, space_before=1, space_after=6)
+    add_p("Minor Project Report", align=WD_ALIGN_PARAGRAPH.CENTER, bold=True, italic=True, size_pt=13.5, space_before=8, space_after=4)
+    add_p("on", align=WD_ALIGN_PARAGRAPH.CENTER, italic=True, size_pt=11.5, space_before=0, space_after=8)
     
-    title_p = add_p("Design of a Smart Cow Collar for Health and Position Monitoring System using AI&ML",
-                    align=WD_ALIGN_PARAGRAPH.CENTER, bold=True, size_pt=17, space_before=4, space_after=14)
+    title_p = add_p(
+        "DESIGN OF A SMART COW COLLAR FOR HEALTH AND POSITION MONITORING SYSTEM USING AI&ML",
+        align=WD_ALIGN_PARAGRAPH.CENTER, bold=True, size_pt=15, space_before=2, space_after=12, line_spacing=1.2
+    )
     title_p.runs[0].font.color.rgb = RGBColor(0, 0, 0)
 
-    add_p("Submitted in partial fulfillment of the requirements for the award of the degree of",
-          align=WD_ALIGN_PARAGRAPH.CENTER, italic=True, size_pt=11, space_before=4, space_after=2)
-    add_p("Bachelor of Technology", align=WD_ALIGN_PARAGRAPH.CENTER, bold=True, size_pt=14, space_before=2, space_after=2)
-    add_p("In", align=WD_ALIGN_PARAGRAPH.CENTER, size_pt=11, space_before=1, space_after=2)
-    add_p("Mechatronics and Automation Engineering", align=WD_ALIGN_PARAGRAPH.CENTER, bold=True, size_pt=14, space_before=2, space_after=14)
+    add_p("Submitted in partial fulfillment of the requirements for the award of the degree",
+          align=WD_ALIGN_PARAGRAPH.CENTER, italic=True, size_pt=11, space_before=2, space_after=2)
+    add_p("of", align=WD_ALIGN_PARAGRAPH.CENTER, italic=True, size_pt=11, space_before=0, space_after=6)
+    add_p("Bachelor of Technology", align=WD_ALIGN_PARAGRAPH.CENTER, bold=True, size_pt=13.5, space_before=2, space_after=2)
+    add_p("in", align=WD_ALIGN_PARAGRAPH.CENTER, size_pt=11.5, space_before=0, space_after=2)
+    add_p("Mechatronics and Automation Engineering", align=WD_ALIGN_PARAGRAPH.CENTER, bold=True, size_pt=13.5, space_before=2, space_after=10)
+    add_p("by", align=WD_ALIGN_PARAGRAPH.CENTER, size_pt=11.5, space_before=0, space_after=8)
 
-    # Candidate and Supervisor Table
-    table = doc.add_table(rows=1, cols=2)
-    table.alignment = WD_TABLE_ALIGNMENT.CENTER
-    table.autofit = False
-    
-    for row in table.rows:
-        row.cells[0].width = Inches(3.2)
-        row.cells[1].width = Inches(3.2)
-        set_cell_margins(row.cells[0], top=80, bottom=80, left=100, right=100)
-        set_cell_margins(row.cells[1], top=80, bottom=80, left=100, right=100)
-        
-    cell_l = table.cell(0, 0)
-    p_l = cell_l.paragraphs[0]
-    p_l.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    r = p_l.add_run("Submitted by:\n")
-    r.bold = True
-    r.font.size = Pt(11)
-    r.font.color.rgb = RGBColor(0, 0, 0)
-    r2 = p_l.add_run("Devanshu Singh (Roll No. 230103012)\nMahima Patel (Roll No. 230103025)\n\nB.Tech (MAE), VII Semester")
-    r2.font.size = Pt(10.5)
-    r2.font.color.rgb = RGBColor(0, 0, 0)
+    # Students Table (Centered cleanly like reference cover)
+    stu_table = doc.add_table(rows=2, cols=2)
+    stu_table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    stu_table.autofit = False
+    remove_table_borders(stu_table)
+    students = [
+        ("Devanshu Singh", "(Roll No: 230103012)"),
+        ("Mahima Patel", "(Roll No: 230103025)")
+    ]
+    for idx, (s_name, s_roll) in enumerate(students):
+        c0 = stu_table.cell(idx, 0)
+        c1 = stu_table.cell(idx, 1)
+        c0.width = Inches(1.8)
+        c1.width = Inches(2.0)
+        set_cell_margins(c0, top=15, bottom=15, left=40, right=40)
+        set_cell_margins(c1, top=15, bottom=15, left=40, right=40)
+        p0 = c0.paragraphs[0]
+        p0.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        p0.paragraph_format.space_after = Pt(2)
+        r0 = p0.add_run(s_name)
+        r0.font.name = "Times New Roman"
+        r0.font.size = Pt(11.5)
+        r0.font.color.rgb = RGBColor(0, 0, 0)
 
-    cell_r = table.cell(0, 1)
-    p_r = cell_r.paragraphs[0]
-    p_r.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    r = p_r.add_run("Under the Supervision of:\n")
-    r.bold = True
-    r.font.size = Pt(11)
-    r.font.color.rgb = RGBColor(0, 0, 0)
-    r2 = p_r.add_run("Dr. Sunil Kumar\nAssistant Professor\nDepartment of Mechatronics &\nAutomation Engineering\nIIIT Bhagalpur")
-    r2.font.size = Pt(10.5)
-    r2.font.color.rgb = RGBColor(0, 0, 0)
+        p1 = c1.paragraphs[0]
+        p1.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        p1.paragraph_format.space_after = Pt(2)
+        r1 = p1.add_run(s_roll)
+        r1.font.name = "Times New Roman"
+        r1.font.size = Pt(11.5)
+        r1.font.color.rgb = RGBColor(0, 0, 0)
 
-    add_p("", space_before=8, space_after=4)
+    add_p("Under the Supervision", align=WD_ALIGN_PARAGRAPH.CENTER, size_pt=11.5, space_before=16, space_after=2)
+    add_p("of", align=WD_ALIGN_PARAGRAPH.CENTER, italic=True, size_pt=11.5, space_before=0, space_after=10)
 
-    # Official IIIT Bhagalpur Header Banner
-    if os.path.exists("IIITBH-WEBPAGE-HEADER.png"):
-        p_hdr = doc.add_paragraph()
-        p_hdr.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p_hdr.paragraph_format.space_before = Pt(6)
-        p_hdr.paragraph_format.space_after = Pt(6)
-        p_hdr.add_run().add_picture("IIITBH-WEBPAGE-HEADER.png", width=Inches(5.8))
+    add_p("Dr. Sunil Kumar Singh", align=WD_ALIGN_PARAGRAPH.CENTER, bold=True, size_pt=12.5, space_before=2, space_after=1)
+    add_p("Assistant Professor", align=WD_ALIGN_PARAGRAPH.CENTER, italic=True, size_pt=11, space_before=0, space_after=14)
+
+    # College Logo
+    if os.path.exists("IIITBH-WEBPAGE-LOGO.png"):
+        p_logo = doc.add_paragraph()
+        p_logo.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p_logo.paragraph_format.space_before = Pt(4)
+        p_logo.paragraph_format.space_after = Pt(14)
+        p_logo.add_run().add_picture("IIITBH-WEBPAGE-LOGO.png", width=Inches(1.25))
+
+    add_p("Department of Mechatronics and Automation Engineering", align=WD_ALIGN_PARAGRAPH.CENTER, size_pt=11.5, space_before=4, space_after=2)
+    add_p("Indian Institute of Information Technology Bhagalpur", align=WD_ALIGN_PARAGRAPH.CENTER, bold=True, size_pt=12, space_before=0, space_after=2)
+    add_p("(An Institute of National Importance under Ministry of Education, Govt. of India)", align=WD_ALIGN_PARAGRAPH.CENTER, size_pt=10, space_before=0, space_after=14)
+    add_p("November, 2026", align=WD_ALIGN_PARAGRAPH.CENTER, bold=True, size_pt=11.5, space_before=4, space_after=0)
+
+    # Start Body Section (Pages 2+) with IIITBH-WEBPAGE-HEADER_edited.png as document header
+    body_section = doc.add_section(docx.enum.section.WD_SECTION.NEW_PAGE)
+    body_section.page_width = Inches(8.27)
+    body_section.page_height = Inches(11.69)
+    body_section.top_margin = Inches(1.25)
+    body_section.bottom_margin = Inches(0.85)
+    body_section.left_margin = Inches(1.0)
+    body_section.right_margin = Inches(1.0)
+    body_section.header_distance = Inches(0.30)
+    body_section.footer_distance = Inches(0.35)
+    body_section.different_first_page_header_footer = False
+
+    hdr = body_section.header
+    hdr.is_linked_to_previous = False
+    p_hdr = hdr.paragraphs[0]
+    p_hdr.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_hdr.paragraph_format.space_before = Pt(0)
+    p_hdr.paragraph_format.space_after = Pt(4)
+    if os.path.exists("IIITBH-WEBPAGE-HEADER_edited.png"):
+        p_hdr.add_run().add_picture("IIITBH-WEBPAGE-HEADER_edited.png", width=Inches(5.6))
     else:
-        add_p("Indian Institute of Information Technology, Bhagalpur", align=WD_ALIGN_PARAGRAPH.CENTER, bold=True, size_pt=13)
+        r_hdr = p_hdr.add_run("Indian Institute of Information Technology Bhagalpur")
+        r_hdr.font.name = "Times New Roman"
+        r_hdr.font.size = Pt(11)
+        r_hdr.bold = True
+    add_bottom_border(p_hdr)
 
-    p_dt = add_p("November 2026", align=WD_ALIGN_PARAGRAPH.CENTER, bold=True, size_pt=11.5, space_before=4, space_after=2)
-    p_dt.runs[0].font.color.rgb = RGBColor(0, 0, 0)
-
-    doc.add_page_break()
+    ftr = body_section.footer
+    ftr.is_linked_to_previous = False
+    p_ftr = ftr.paragraphs[0]
+    p_ftr.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r_ftr = p_ftr.add_run("Department of Mechatronics and Automation Engineering, IIIT Bhagalpur")
+    r_ftr.font.name = "Times New Roman"
+    r_ftr.font.size = Pt(9)
+    r_ftr.italic = True
+    r_ftr.font.color.rgb = RGBColor(0, 0, 0)
 
     # =========================================================================
     # 2. DECLARATION
     # =========================================================================
-    if os.path.exists("IIITBH-WEBPAGE-HEADER.png"):
-        p_hdr = doc.add_paragraph()
-        p_hdr.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p_hdr.paragraph_format.space_before = Pt(0)
-        p_hdr.paragraph_format.space_after = Pt(12)
-        p_hdr.add_run().add_picture("IIITBH-WEBPAGE-HEADER.png", width=Inches(5.6))
-
     p_dec = add_p("DECLARATION", align=WD_ALIGN_PARAGRAPH.CENTER, bold=True, size_pt=14, space_before=8, space_after=10)
     p_dec.runs[0].underline = True
     p_dec.runs[0].font.color.rgb = RGBColor(0, 0, 0)
@@ -252,13 +272,6 @@ def create_report():
     # =========================================================================
     # 3. CERTIFICATE
     # =========================================================================
-    if os.path.exists("IIITBH-WEBPAGE-HEADER.png"):
-        p_hdr = doc.add_paragraph()
-        p_hdr.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p_hdr.paragraph_format.space_before = Pt(0)
-        p_hdr.paragraph_format.space_after = Pt(12)
-        p_hdr.add_run().add_picture("IIITBH-WEBPAGE-HEADER.png", width=Inches(5.6))
-
     p_cert = add_p("CERTIFICATE", align=WD_ALIGN_PARAGRAPH.CENTER, bold=True, size_pt=14, space_before=8, space_after=10)
     p_cert.runs[0].underline = True
     p_cert.runs[0].font.color.rgb = RGBColor(0, 0, 0)
@@ -284,7 +297,7 @@ def create_report():
     cert_table.rows[0].cells[1].width = Inches(3.2)
 
     p = cert_table.cell(0, 0).paragraphs[0]
-    r = p.add_run("___________________________\nDr. Sunil Kumar\n(Project Supervisor)\nAssistant Professor\nDept. of Mechatronics & Automation Engg.\nIIIT Bhagalpur")
+    r = p.add_run("___________________________\nDr. Sunil Kumar Singh\n(Project Supervisor)\nAssistant Professor\nDept. of Mechatronics & Automation Engg.\nIIIT Bhagalpur")
     r.font.size = Pt(11)
     r.font.color.rgb = RGBColor(0, 0, 0)
 
@@ -303,7 +316,7 @@ def create_report():
     p_ack.runs[0].font.color.rgb = RGBColor(0, 0, 0)
 
     add_p(
-        "We express our sincere gratitude to our project supervisor, Dr. Sunil Kumar, Assistant Professor in the Department "
+        "We express our sincere gratitude to our project supervisor, Dr. Sunil Kumar Singh, Assistant Professor in the Department "
         "of Mechatronics and Automation Engineering, Indian Institute of Information Technology, Bhagalpur, for his continuous "
         "encouragement, technical guidance, and valuable advice throughout the development of this minor project.",
         align=WD_ALIGN_PARAGRAPH.JUSTIFY, space_before=2, space_after=6
